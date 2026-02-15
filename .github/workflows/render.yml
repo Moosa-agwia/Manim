@@ -1,0 +1,43 @@
+name: Render Manim Slides
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  manim-slides:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: 3.10
+
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y texlive-latex-base texlive-latex-recommended texlive-fonts-recommended texlive-latex-extra dvipng cm-super
+
+    - name: Install Manim
+      run: |
+        pip install --upgrade pip
+        pip install manim==0.19.2
+
+    - name: Render All Levels as Slides
+      run: |
+        manim -ql --format=slides main.py LogicGatesWithBoolean
+        manim -ql --format=slides main.py DigitalLogicLevel2
+        manim -ql --format=slides main.py DigitalLogicLevel3
+        manim -ql --format=slides main.py DigitalLogicLevel4
+        manim -ql --format=slides main.py DigitalLogicLevel5CPU
+
+    - name: Upload slides artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: manim-slides
+        path: media/videos/
